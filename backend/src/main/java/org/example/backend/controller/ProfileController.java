@@ -1,10 +1,12 @@
 package org.example.backend.controller;
 
+import jakarta.transaction.Transactional;
 import org.example.backend.dto.ProfileRequest_DTO;
 import org.example.backend.dto.ProfileResponse_DTO;
 import org.example.backend.model.ExtraInfo;
 import org.example.backend.model.Profile;
 import org.example.backend.repository.ExtraInfoRepository;
+import org.example.backend.repository.LogRepository;
 import org.example.backend.repository.ProfileRepository;
 import org.example.backend.repository.UserRepository;
 import org.springframework.http.HttpStatus;
@@ -20,11 +22,13 @@ public class ProfileController {
     ProfileRepository profileRepository;
     ExtraInfoRepository extraInfoRepository;
     UserRepository userRepository;
+    LogRepository logRepository;
 
-    public ProfileController(ProfileRepository profileRepository, ExtraInfoRepository extraInfoRepository, UserRepository userRepository){
+    public ProfileController(ProfileRepository profileRepository, ExtraInfoRepository extraInfoRepository, UserRepository userRepository, LogRepository logRepository){
         this.profileRepository = profileRepository;
         this.extraInfoRepository = extraInfoRepository;
         this.userRepository = userRepository;
+        this.logRepository = logRepository;
     }
 
     @GetMapping("/profiles")
@@ -65,11 +69,14 @@ public class ProfileController {
         }
     }
 
+    @Transactional
     @DeleteMapping("/profiles/{id}")
     public ResponseEntity<Void> deleteProfile(@PathVariable long id, @RequestAttribute("currentUserId") Long currentUserId){
         Optional<Profile> profileToCheck = profileRepository.findByIdAndUserId(id, currentUserId);
         if (profileToCheck.isPresent()){
             Profile profileToDelete = profileToCheck.get();
+            logRepository.deleteAllByProfileId(profileToDelete.getId());
+            extraInfoRepository.deleteByProfileId(profileToDelete.getId());
             profileRepository.delete(profileToDelete);
             return ResponseEntity.status(HttpStatus.NO_CONTENT).build();
         }

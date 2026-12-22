@@ -9,4 +9,5 @@ import java.util.Optional;
 public interface LogRepository extends JpaRepository<Log, Long> {
     List<Log> findAllByProfileId(Long profileId);
     Optional<Log> findByIdAndProfileUserId(Long id, Long userId);
+    void deleteAllByProfileId(Long profileId);
 }
