@@ -2,6 +2,7 @@ package org.example.backend.controller;
 
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpSession;
+import jakarta.validation.Valid;
 import org.example.backend.dto.UserRequest_DTO;
 import org.example.backend.model.User;
 import org.example.backend.repository.UserRepository;
@@ -29,7 +30,7 @@ public class UserController {
     }
 
     @PostMapping("/register")
-    public ResponseEntity<Void> register(@RequestBody UserRequest_DTO dto){
+    public ResponseEntity<Void> register(@Valid @RequestBody UserRequest_DTO dto){
         Optional<User> userToCheck = userRepository.findByUsername(dto.getUsername());
         if (userToCheck.isPresent()){
             return ResponseEntity.status(HttpStatus.CONFLICT).build();
@@ -48,7 +49,9 @@ public class UserController {
             User user = userToCheck.get();
             if (passwordEncoder.matches(dto.getPassword(), user.getPassword())){
                 HttpSession session = request.getSession();
-                session.setAttribute("UserId", user.getId());
+                // New session ID at login, so an ID planted before login is useless (session fixation)
+                request.changeSessionId();
+                session.setAttribute("userId", user.getId());
                 UsernamePasswordAuthenticationToken authToken =
                         new UsernamePasswordAuthenticationToken(user.getUsername(), null, new ArrayList<>());
                 SecurityContextHolder.getContext().setAuthentication(authToken);

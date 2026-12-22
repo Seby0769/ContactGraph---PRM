@@ -23,8 +23,8 @@ public class ExtraInfoController {
     }
 
     @GetMapping("/profiles/{id}/extraInfo")
-    public ResponseEntity<ExtraInfoResponse_DTO> getExtraInfo(@PathVariable long id){
-        Optional<Profile> profile = profileRepository.findById(id);
+    public ResponseEntity<ExtraInfoResponse_DTO> getExtraInfo(@PathVariable long id, @RequestAttribute("currentUserId") Long currentUserId){
+        Optional<Profile> profile = profileRepository.findByIdAndUserId(id, currentUserId);
         if (profile.isPresent()){
             Optional<ExtraInfo> checkExtraInfo = extraInfoRepository.findByProfileId(id);
             if (checkExtraInfo.isPresent()){
@@ -42,8 +42,8 @@ public class ExtraInfoController {
     }
 
     @PostMapping("/extraInfo")
-    public ResponseEntity<ExtraInfoResponse_DTO> addExtraInfo(@RequestBody ExtraInfoRequest_DTO dto){
-        Optional<Profile> profile = profileRepository.findById(dto.getProfileId());
+    public ResponseEntity<ExtraInfoResponse_DTO> addExtraInfo(@RequestBody ExtraInfoRequest_DTO dto, @RequestAttribute("currentUserId") Long currentUserId){
+        Optional<Profile> profile = profileRepository.findByIdAndUserId(dto.getProfileId(), currentUserId);
         if (profile.isPresent()){
             Profile searchedProfile = profile.get();
             ExtraInfo newExtraInfo = new ExtraInfo(searchedProfile, dto.getKeyTraits(), dto.getVocalBaseline(), dto.getPhysicalBaseline(), dto.getIdiosyncrasies(), dto.getTriggers(), dto.getTheTells(), dto.getEvasionTactic(), dto.getCoreDriver(), dto.getPersuasionVector());
@@ -57,8 +57,8 @@ public class ExtraInfoController {
     }
 
     @PutMapping("/extraInfo/{id}")
-    public ResponseEntity<ExtraInfoResponse_DTO> updateExtraInfo(@PathVariable long id, @RequestBody ExtraInfoRequest_DTO dto){
-        Optional<ExtraInfo> extraInfo = extraInfoRepository.findById(id);
+    public ResponseEntity<ExtraInfoResponse_DTO> updateExtraInfo(@PathVariable long id, @RequestAttribute("currentUserId") Long currentUserId, @RequestBody ExtraInfoRequest_DTO dto){
+        Optional<ExtraInfo> extraInfo = extraInfoRepository.findByIdAndProfileUserId(id, currentUserId);
         if (extraInfo.isPresent()){
             ExtraInfo updatedExtraInfo = extraInfo.get();
             updatedExtraInfo.setKeyTraits(dto.getKeyTraits());
@@ -80,8 +80,8 @@ public class ExtraInfoController {
     }
 
     @DeleteMapping("/extraInfo/{id}")
-    public ResponseEntity<Void> deleteExtraInfo(@PathVariable long id) {
-        Optional<ExtraInfo> extraInfo = extraInfoRepository.findById(id);
+    public ResponseEntity<Void> deleteExtraInfo(@PathVariable long id, @RequestAttribute("currentUserId") Long currentUserId) {
+        Optional<ExtraInfo> extraInfo = extraInfoRepository.findByIdAndProfileUserId(id, currentUserId);
         if (extraInfo.isPresent()) {
             ExtraInfo extraInfoToDelete = extraInfo.get();
             extraInfoRepository.delete(extraInfoToDelete);

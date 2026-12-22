@@ -26,8 +26,8 @@ public class LogController {
     }
 
     @PostMapping("/logs")
-    public ResponseEntity<LogResponse_DTO> createLog(@RequestBody LogRequest_DTO dto){
-        Optional<Profile> profile = profileRepository.findById(dto.getProfileId());
+    public ResponseEntity<LogResponse_DTO> createLog(@RequestBody LogRequest_DTO dto, @RequestAttribute("currentUserId") Long currentUserId){
+        Optional<Profile> profile = profileRepository.findByIdAndUserId(dto.getProfileId(), currentUserId);
         if (profile.isPresent()){
             Profile searchedProfile = profile.get();
             Log log = new Log(searchedProfile, LocalDate.parse(dto.getDateOfLog()), LocalTime.parse(dto.getTimeOfLog()), dto.getLocation(), dto.getSubject(), dto.getBehavior(), dto.getNotes());
@@ -41,8 +41,8 @@ public class LogController {
     }
 
     @GetMapping("/profiles/{id}/logs")
-    public ResponseEntity<List<LogResponse_DTO>> getLogs(@PathVariable long id){
-        Optional<Profile> checkProfile = profileRepository.findById(id);
+    public ResponseEntity<List<LogResponse_DTO>> getLogs(@PathVariable long id, @RequestAttribute("currentUserId") Long currentUserId){
+        Optional<Profile> checkProfile = profileRepository.findByIdAndUserId(id, currentUserId);
         if (checkProfile.isPresent()){
             List<LogResponse_DTO> response = logRepository.findAllByProfileId(id)
                                                 .stream()
@@ -56,8 +56,8 @@ public class LogController {
     }
 
     @PutMapping("/logs/{id}")
-    public ResponseEntity<LogResponse_DTO> updatedLog(@PathVariable long id, @RequestBody LogRequest_DTO log){
-        Optional<Log> logToCheck = logRepository.findById(id);
+    public ResponseEntity<LogResponse_DTO> updatedLog(@PathVariable long id, @RequestAttribute("currentUserId") Long currentUserId, @RequestBody LogRequest_DTO log){
+        Optional<Log> logToCheck = logRepository.findByIdAndProfileUserId(id, currentUserId);
         if (logToCheck.isPresent()){
             Log logToUpdate = logToCheck.get();
             logToUpdate.setDateOfLog(LocalDate.parse(log.getDateOfLog()));
@@ -77,8 +77,8 @@ public class LogController {
     }
 
     @DeleteMapping("/logs/{id}")
-    public ResponseEntity<Void> deleteLog (@PathVariable long id){
-        Optional<Log> logToCheck = logRepository.findById(id);
+    public ResponseEntity<Void> deleteLog (@PathVariable long id, @RequestAttribute("currentUserId") Long currentUserId){
+        Optional<Log> logToCheck = logRepository.findByIdAndProfileUserId(id, currentUserId);
         if (logToCheck.isPresent()){
             Log logToDelete = logToCheck.get();
             logRepository.delete(logToDelete);
