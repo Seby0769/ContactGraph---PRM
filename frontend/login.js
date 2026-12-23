@@ -9,18 +9,14 @@ login.addEventListener ('submit' , async function(event){
     const userInput = userField.value;
     const passwordInput = passwordField.value;
 
-    console.log(userInput);
-    console.log(passwordInput);
-
     try {
-        const request = await fetch ('/users.json');
-        const users = await request.json();
-
-        const validUser = users.find((userObject) => {
-            return userObject.username === userInput && userObject.password === passwordInput;
+        const response = await fetch ('/api/login', {
+            method: 'POST',
+            headers: {'Content-Type' : 'application/json'},
+            body: JSON.stringify({username: userInput, password: passwordInput})
         });
 
-        if (validUser){
+        if (response.ok){
             window.location.href = "filespg.html"
         }
         else 
